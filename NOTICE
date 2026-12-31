@@ -1,0 +1,41 @@
+LLM Application Portfolio
+Copyright 2026 Vardan Hingmire
+
+This product includes software adapted from awesome-llm-apps
+by Shubham Saboo, licensed under the Apache License, Version 2.0.
+
+  https://github.com/Shubhamsaboo/awesome-llm-apps
+
+Adapted applications:
+
+- rag-chatbot
+  Source: rag_tutorials/rag_chain
+  https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/rag_tutorials/rag_chain
+
+- chat-with-pdf
+  Source: rag_tutorials/qwen_local_rag
+  https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/rag_tutorials/qwen_local_rag
+
+- ai-travel-agent
+  Source: starter_ai_agents/ai_travel_agent
+  https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/starter_ai_agents/ai_travel_agent
+
+- legal-agent-team
+  Source: advanced_ai_agents/multi_agent_apps/agent_teams/ai_legal_agent_team
+  https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/advanced_ai_agents/multi_agent_apps/agent_teams/ai_legal_agent_team
+
+- research-agent
+  Source: starter_ai_agents/openai_research_agent
+  https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/starter_ai_agents/openai_research_agent
+
+- memory-assistant
+  Source: ai_agent_framework_crash_course/google_adk_crash_course/5_memory_agent/5_2_persistent_conversation_agent
+  https://github.com/Shubhamsaboo/awesome-llm-apps/tree/main/ai_agent_framework_crash_course/google_adk_crash_course/5_memory_agent/5_2_persistent_conversation_agent
+
+The adapted files were rewritten for this portfolio: Java ports use Spring Boot
+and Spring AI; Python apps were cleaned up, given tests that mock the LLM, and
+kept free of committed secrets.
+
+You may obtain a copy of the Apache License at:
+
+  http://www.apache.org/licenses/LICENSE-2.0
