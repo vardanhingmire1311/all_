@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PharmaQuery RAG Chatbot</title>
+  <style>
+    :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; }
+    body { margin: 0; background: #f4f1ea; color: #1d2433; }
+    main { max-width: 820px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { margin-bottom: 4px; }
+    p.lead { color: #4b5568; }
+    section { background: white; border: 1px solid #ddd4c4; border-radius: 12px; padding: 18px; margin-top: 18px; }
+    label { display: block; font-weight: 700; margin-bottom: 8px; }
+    textarea, input[type=file] { width: 100%; box-sizing: border-box; }
+    textarea { min-height: 90px; padding: 10px; font: inherit; }
+    button { margin-top: 10px; background: #1f4d3a; color: white; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+    pre { white-space: pre-wrap; background: #f7f4ee; padding: 12px; border-radius: 8px; }
+    .muted { color: #667085; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>PharmaQuery</h1>
+  <p class="lead">Ask questions about uploaded pharmaceutical research PDFs. Answers stay grounded in retrieved passages.</p>
+
+  <section>
+    <label for="file">Upload a research PDF</label>
+    <input id="file" type="file" accept="application/pdf">
+    <button id="uploadBtn" type="button">Index document</button>
+    <p id="uploadStatus" class="muted"></p>
+  </section>
+
+  <section>
+    <label for="question">Question</label>
+    <textarea id="question" placeholder="What are the AI applications in drug discovery?"></textarea>
+    <button id="askBtn" type="button">Ask</button>
+    <h2>Answer</h2>
+    <pre id="answer">Upload a PDF, then ask a question.</pre>
+    <h3>Retrieved sources</h3>
+    <pre id="sources"></pre>
+  </section>
+</main>
+<script>
+  const uploadStatus = document.getElementById("uploadStatus");
+  document.getElementById("uploadBtn").onclick = async () => {
+    const file = document.getElementById("file").files[0];
+    if (!file) { uploadStatus.textContent = "Choose a PDF first."; return; }
+    const body = new FormData();
+    body.append("file", file);
+    uploadStatus.textContent = "Indexing...";
+    const response = await fetch("/api/documents", { method: "POST", body });
+    const data = await response.json();
+    uploadStatus.textContent = response.ok
+      ? `Indexed ${data.filename} into ${data.chunks} chunks.`
+      : (data.error || "Upload failed");
+  };
+  document.getElementById("askBtn").onclick = async () => {
+    const question = document.getElementById("question").value;
+    const response = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question })
+    });
+    const data = await response.json();
+    document.getElementById("answer").textContent = response.ok ? data.answer : (data.error || "Request failed");
+    document.getElementById("sources").textContent = response.ok
+      ? (data.sources || []).map(s => `${s.source} (score ${s.score ?? "n/a"})\n${s.text}`).join("\n\n")
+      : "";
+  };
+</script>
+</body>
+</html>

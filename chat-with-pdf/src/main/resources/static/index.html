@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat with PDF</title>
+  <style>
+    :root { font-family: "Segoe UI", sans-serif; color: #12202f; }
+    body { margin: 0; background: #eef3f8; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 18px 56px; }
+    section { background: white; border-radius: 12px; padding: 16px; margin-top: 16px; box-shadow: 0 1px 2px rgba(16,24,40,.08); }
+    textarea { width: 100%; min-height: 80px; box-sizing: border-box; font: inherit; padding: 8px; }
+    button { margin-top: 8px; background: #0f4c81; color: white; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+    .msg { padding: 8px 0; border-bottom: 1px solid #edf1f5; }
+    .cite { font-size: 0.9rem; color: #3d4c5c; background: #f6f8fb; padding: 8px; border-radius: 8px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Chat with PDF</h1>
+  <p>Upload a PDF, then ask follow-up questions. Answers include page citations and keep conversation memory.</p>
+  <section>
+    <input id="file" type="file" accept="application/pdf">
+    <button id="uploadBtn" type="button">Upload PDF</button>
+    <p id="status"></p>
+  </section>
+  <section>
+    <div id="thread"></div>
+    <textarea id="question" placeholder="What is the main finding on page 1?"></textarea>
+    <button id="askBtn" type="button">Send</button>
+    <div id="citations"></div>
+  </section>
+</main>
+<script>
+  let conversationId = null;
+  const thread = document.getElementById("thread");
+  document.getElementById("uploadBtn").onclick = async () => {
+    const file = document.getElementById("file").files[0];
+    if (!file) { document.getElementById("status").textContent = "Choose a PDF."; return; }
+    const body = new FormData();
+    body.append("file", file);
+    const response = await fetch("/api/pdfs", { method: "POST", body });
+    const data = await response.json();
+    document.getElementById("status").textContent = response.ok
+      ? `Indexed ${data.filename} (${data.chunks} chunks).`
+      : (data.error || "Upload failed");
+  };
+  document.getElementById("askBtn").onclick = async () => {
+    const question = document.getElementById("question").value;
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ conversationId, question })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      thread.insertAdjacentHTML("beforeend", `<div class="msg">${data.error || "Request failed"}</div>`);
+      return;
+    }
+    conversationId = data.conversationId;
+    thread.insertAdjacentHTML("beforeend", `<div class="msg"><strong>You:</strong> ${question}</div>`);
+    thread.insertAdjacentHTML("beforeend", `<div class="msg"><strong>Assistant:</strong> ${data.answer}</div>`);
+    document.getElementById("citations").innerHTML = (data.citations || []).map(c =>
+      `<div class="cite">${c.filename} · page ${c.page ?? "?"}<br>${c.excerpt || ""}</div>`
+    ).join("");
+    document.getElementById("question").value = "";
+  };
+</script>
+</body>
+</html>
